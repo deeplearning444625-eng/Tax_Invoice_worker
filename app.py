@@ -30,6 +30,32 @@ XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 st.set_page_config(page_title="Tax Invoice Keyer", page_icon="🧾", layout="wide")
 
 
+def set_background(path="background.jpg"):
+    """Full-page photo background with a translucent panel so tables stay readable (light + dark theme)."""
+    import base64
+    p = Path(__file__).parent / path
+    if not p.exists():
+        return
+    b64 = base64.b64encode(p.read_bytes()).decode()
+    st.markdown(f"""
+<style>
+.stApp {{
+    background-image: url("data:image/jpeg;base64,{b64}");
+    background-size: cover; background-position: center; background-attachment: fixed;
+}}
+[data-testid="stHeader"] {{ background: transparent; }}
+[data-testid="stMain"] .block-container {{
+    background: rgba(255, 255, 255, 0.88); border-radius: 16px;
+    padding: 2rem 2.5rem; margin-top: 1rem; backdrop-filter: blur(6px);
+}}
+@media (prefers-color-scheme: dark) {{
+    [data-testid="stMain"] .block-container {{ background: rgba(14, 17, 23, 0.86); }}
+}}
+</style>""", unsafe_allow_html=True)
+
+set_background()
+
+
 def tint(col):
     return [WARN_BG if v == MISSING else "" for v in col]
 

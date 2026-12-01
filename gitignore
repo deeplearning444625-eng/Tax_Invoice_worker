@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Private data - never push invoices or trackers
+*.pdf
+*.xlsx
+*.xls
+*.csv
+
+# Streamlit secrets and OS files
+.streamlit/secrets.toml
+Thumbs.db
+.DS_Store

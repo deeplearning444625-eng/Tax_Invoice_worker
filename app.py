@@ -31,27 +31,64 @@ st.set_page_config(page_title="Tax Invoice Keyer", page_icon="🧾", layout="wid
 
 
 def set_background(path="background.jpg"):
-    """Full-page photo background with a translucent panel so tables stay readable (light + dark theme)."""
+    """Photo background (blurred + darkened) with glass panels, sidebar, cards and buttons styled to match."""
     import base64
     p = Path(__file__).parent / path
-    if not p.exists():
-        return
-    b64 = base64.b64encode(p.read_bytes()).decode()
-    st.markdown(f"""
+    b64 = base64.b64encode(p.read_bytes()).decode() if p.exists() else ""
+    img = f'url("data:image/jpeg;base64,{b64}")' if b64 else "none"
+    css = """
 <style>
-.stApp {{
-    background-image: url("data:image/jpeg;base64,{b64}");
-    background-size: cover; background-position: center; background-attachment: fixed;
-}}
-[data-testid="stHeader"] {{ background: transparent; }}
-[data-testid="stMain"] .block-container {{
-    background: rgba(255, 255, 255, 0.88); border-radius: 16px;
-    padding: 2rem 2.5rem; margin-top: 1rem; backdrop-filter: blur(6px);
-}}
-@media (prefers-color-scheme: dark) {{
-    [data-testid="stMain"] .block-container {{ background: rgba(14, 17, 23, 0.86); }}
-}}
-</style>""", unsafe_allow_html=True)
+:root { --accent: #2FB67C; --glass: rgba(14, 24, 19, 0.72); --glass-line: rgba(255, 255, 255, 0.14); }
+
+/* background photo: blurred + darkened + green tint, fixed behind everything */
+.stApp { background: transparent !important; isolation: isolate; }
+.stApp::before {
+    content: ""; position: fixed; inset: -20px; z-index: -1;
+    background-image: linear-gradient(180deg, rgba(8, 20, 14, .55), rgba(8, 20, 14, .80)), __IMG__;
+    background-size: cover; background-position: center;
+    filter: blur(5px) saturate(1.1); transform: scale(1.03);
+}
+[data-testid="stHeader"] { background: transparent !important; }
+
+/* main panel = frosted glass */
+[data-testid="stMain"] .block-container {
+    background: var(--glass); border: 1px solid var(--glass-line); border-radius: 18px;
+    padding: 2rem 2.6rem 2.4rem; margin-top: 1rem; margin-bottom: 2rem;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+}
+
+/* sidebar */
+[data-testid="stSidebar"] { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-right: 1px solid var(--glass-line); }
+[data-testid="stSidebar"] > div:first-child { background: rgba(10, 18, 14, 0.78) !important; }
+
+/* headings */
+[data-testid="stMain"] h1 { letter-spacing: .2px; padding-bottom: .3rem;
+    border-bottom: 2px solid var(--accent); display: inline-block; }
+
+/* metric cards */
+[data-testid="stMetric"] { background: rgba(255, 255, 255, .06); border: 1px solid var(--glass-line);
+    border-left: 4px solid var(--accent); border-radius: 12px; padding: .8rem 1rem; }
+
+/* buttons */
+[data-testid="stBaseButton-primary"], button[kind="primary"] {
+    background: linear-gradient(135deg, #2FB67C, #1E8C5F) !important; border: none !important;
+    border-radius: 10px !important; font-weight: 600; box-shadow: 0 4px 14px rgba(47, 182, 124, .35); }
+[data-testid="stBaseButton-primary"]:hover, button[kind="primary"]:hover { filter: brightness(1.1); }
+[data-testid="stBaseButton-secondary"], button[kind="secondary"] { border-radius: 10px !important; }
+
+/* uploader, expanders, tables, inputs */
+[data-testid="stFileUploaderDropzone"] { background: rgba(255, 255, 255, .05);
+    border: 1.5px dashed rgba(47, 182, 124, .6); border-radius: 12px; }
+[data-testid="stExpander"] { background: rgba(255, 255, 255, .04); border: 1px solid var(--glass-line);
+    border-radius: 12px; }
+[data-testid="stDataFrame"], [data-testid="stDataEditor"] { border: 1px solid var(--glass-line);
+    border-radius: 12px; overflow: hidden; }
+[data-testid="stAlert"] { border-radius: 12px; }
+</style>""".replace("__IMG__", img)
+    st.markdown(css, unsafe_allow_html=True)
+
 
 set_background()
 

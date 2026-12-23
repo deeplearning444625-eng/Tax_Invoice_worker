@@ -50,6 +50,19 @@ def set_background(path="background.jpg"):
 }
 [data-testid="stHeader"] { background: transparent !important; }
 
+/* falling snow: sits above the photo, behind the panels */
+.stApp::after {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: radial-gradient(3.5px 3.5px at 35% 80%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(3.5px 3.5px at 74% 21%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(3.5px 3.5px at 52% 82%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(3.5px 3.5px at 65% 85%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(3.5px 3.5px at 79% 13%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(2.5px 2.5px at 82% 6%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(2.5px 2.5px at 65% 38%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(2.5px 2.5px at 75% 34%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(2.5px 2.5px at 29% 65%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(2.5px 2.5px at 74% 75%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(1.6px 1.6px at 65% 55%, rgba(255,255,255,0.55) 60%, transparent 100%), radial-gradient(1.6px 1.6px at 86% 24%, rgba(255,255,255,0.55) 60%, transparent 100%), radial-gradient(1.6px 1.6px at 34% 86%, rgba(255,255,255,0.55) 60%, transparent 100%), radial-gradient(1.6px 1.6px at 24% 71%, rgba(255,255,255,0.55) 60%, transparent 100%), radial-gradient(1.6px 1.6px at 54% 6%, rgba(255,255,255,0.55) 60%, transparent 100%);
+    background-size: 420px 420px, 420px 420px, 420px 420px, 420px 420px, 420px 420px, 300px 300px, 300px 300px, 300px 300px, 300px 300px, 300px 300px, 200px 200px, 200px 200px, 200px 200px, 200px 200px, 200px 200px;
+    animation: snow 20s linear infinite;
+}
+@keyframes snow {
+    from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+    to   { background-position: 420px 2100px, 420px 2100px, 420px 2100px, 420px 2100px, 420px 2100px, 300px 1500px, 300px 1500px, 300px 1500px, 300px 1500px, 300px 1500px, 200px 800px, 200px 800px, 200px 800px, 200px 800px, 200px 800px; }
+}
+@media (prefers-reduced-motion: reduce) { .stApp::after { animation: none; } }
+
 /* main panel = frosted glass */
 [data-testid="stMain"] .block-container {
     background: var(--glass); border: 1px solid var(--glass-line); border-radius: 18px;

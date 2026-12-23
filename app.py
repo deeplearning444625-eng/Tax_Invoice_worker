@@ -50,16 +50,19 @@ def set_background(path="background.jpg"):
 }
 [data-testid="stHeader"] { background: transparent !important; }
 
-/* falling snow: sits above the photo, behind the panels */
+/* falling snow: drifts over the page and never blocks clicks */
 .stApp::after {
-    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    content: ""; position: fixed; inset: 0; z-index: 999999; pointer-events: none;
     background-image: radial-gradient(2px 2px at 35% 80%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(2px 2px at 74% 21%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(2px 2px at 52% 82%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(2px 2px at 65% 85%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(2px 2px at 79% 13%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(1.5px 1.5px at 82% 6%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(1.5px 1.5px at 65% 38%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(1.5px 1.5px at 75% 34%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(1.5px 1.5px at 29% 65%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(1.5px 1.5px at 74% 75%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(1px 1px at 65% 55%, rgba(255,255,255,0.55) 60%, transparent 100%), radial-gradient(1px 1px at 86% 24%, rgba(255,255,255,0.55) 60%, transparent 100%), radial-gradient(1px 1px at 34% 86%, rgba(255,255,255,0.55) 60%, transparent 100%), radial-gradient(1px 1px at 24% 71%, rgba(255,255,255,0.55) 60%, transparent 100%), radial-gradient(1px 1px at 54% 6%, rgba(255,255,255,0.55) 60%, transparent 100%);
     background-size: 420px 420px, 420px 420px, 420px 420px, 420px 420px, 420px 420px, 300px 300px, 300px 300px, 300px 300px, 300px 300px, 300px 300px, 200px 200px, 200px 200px, 200px 200px, 200px 200px, 200px 200px;
-    animation: snow 20s linear infinite;
+    animation: snow 24s linear infinite;
 }
 @keyframes snow {
-    from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
-    to   { background-position: 420px 2100px, 420px 2100px, 420px 2100px, 420px 2100px, 420px 2100px, 300px 1500px, 300px 1500px, 300px 1500px, 300px 1500px, 300px 1500px, 200px 800px, 200px 800px, 200px 800px, 200px 800px, 200px 800px; }
+    0% { background-position: 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px; }
+    25% { background-position: 22px 525px, -11px 525px, 22px 525px, -11px 525px, 22px 525px, -11px 375px, 22px 375px, -11px 375px, 22px 375px, -11px 375px, 22px 200px, -11px 200px, 22px 200px, -11px 200px, 22px 200px; }
+    50% { background-position: 0px 1050px, 0px 1050px, 0px 1050px, 0px 1050px, 0px 1050px, 0px 750px, 0px 750px, 0px 750px, 0px 750px, 0px 750px, 0px 400px, 0px 400px, 0px 400px, 0px 400px, 0px 400px; }
+    75% { background-position: -22px 1575px, 11px 1575px, -22px 1575px, 11px 1575px, -22px 1575px, 11px 1125px, -22px 1125px, 11px 1125px, -22px 1125px, 11px 1125px, -22px 600px, 11px 600px, -22px 600px, 11px 600px, -22px 600px; }
+    100% { background-position: 0px 2100px, 0px 2100px, 0px 2100px, 0px 2100px, 0px 2100px, 0px 1500px, 0px 1500px, 0px 1500px, 0px 1500px, 0px 1500px, 0px 800px, 0px 800px, 0px 800px, 0px 800px, 0px 800px; }
 }
 @media (prefers-reduced-motion: reduce) { .stApp::after { animation: none; } }
 
@@ -110,6 +113,14 @@ def set_background(path="background.jpg"):
     background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20preserveAspectRatio%3D%27none%27%20fill%3D%27%23e9e9e6%27%3E%3Cpath%20d%3D%27M0%2024C4%2022%204%204%2012%204S20%2022%2024%2024Z%27/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
 [data-testid="stMain"] .block-container { margin-top: 2.5rem; }
+/* snow slowly piles up on the boxes */
+[data-testid="stMain"] .block-container::before, [data-testid="stMain"] .block-container::after,
+[data-testid="stFileUploaderDropzone"]::before { transform-origin: bottom; animation: pile 15s ease-out both; }
+@keyframes pile { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) {
+    [data-testid="stMain"] .block-container::before, [data-testid="stMain"] .block-container::after,
+    [data-testid="stFileUploaderDropzone"]::before { animation: none; }
+}
 </style>""".replace("__IMG__", img)
     st.markdown(css, unsafe_allow_html=True)
 

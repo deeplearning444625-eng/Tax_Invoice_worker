@@ -153,9 +153,9 @@ def render_kn():
                        "(several: separate with ' / '). Leave blank to key the row without it.")
             for r in need:
                 st.text_input(f"{r['pti']}  ·  {r['mode']}  ·  {r['dest'] or '?'}  ·  {r['file']}",
-                              key=f"fix_kn_{r['pti']}", placeholder="e.g. C266349")
+                              key=f"fix_kn_{r['pti'] or r['file']}", placeholder="e.g. C266349")
     for r in recs:
-        typed = (st.session_state.get(f"fix_kn_{r['pti']}") or "").strip()
+        typed = (st.session_state.get(f"fix_kn_{r['pti'] or r['file']}") or "").strip()
         if typed:
             r["inv"] = typed
 

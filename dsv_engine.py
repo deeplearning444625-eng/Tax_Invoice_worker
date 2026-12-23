@@ -166,6 +166,7 @@ def _rebuild(ws, new_rows, keep_existing, issue_for_new=None, cut_days=15):
     ts = {c: _snap(ws.cell(tot_old, c)) for c in range(1, 13)}
     h_data, h_tot = ws.row_dimensions[3].height, ws.row_dimensions[tot_old].height
     a_val, i_val = ws["A3"].value, ws["I3"].value
+    signs = {c: ws[f"{c}3"].value for c in "JK"} if keep_existing else {}
 
     rows = []
     if keep_existing:
@@ -213,6 +214,8 @@ def _rebuild(ws, new_rows, keep_existing, issue_for_new=None, cut_days=15):
         a_val = issue_for_new.strftime("%d/%m/%Y")
         i_val = f"REC: {issue_for_new:%d/%m/%y}\nCUT: {issue_for_new + timedelta(days=cut_days):%d/%m/%y}"
     ws.cell(first, 1).value, ws.cell(first, 9).value = a_val, i_val
+    for col, val in signs.items():
+        ws[f"{col}{first}"] = val
     ws.cell(first, 9).alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
     if n > 1:
         for col in "AIJK":

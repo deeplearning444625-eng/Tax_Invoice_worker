@@ -194,9 +194,10 @@ def build_sheet(wb, tpl, title, rows, key_date):
     ws[f"F{tot}"] = f"=SUM(F{first}:F{last})"
     # group-level (merged) cells
     issue = rows[0]["issue"]
-    cut = max(cut_date(r["due"]) for r in rows)
+    cuts = [cut_date(r["due"]) for r in rows if r["due"]]
+    cut = f"{max(cuts):%d/%m/%Y}" if cuts else ""      # no due date read -> leave blank
     ws[f"A{first}"] = datetime(issue.year, issue.month, issue.day)
-    ws[f"I{first}"] = f"REC: {key_date:%d/%m/%Y}\nCUT: {cut:%d/%m/%Y}"
+    ws[f"I{first}"] = f"REC: {key_date:%d/%m/%Y}\nCUT: {cut}"
     ws[f"I{first}"].number_format = "General"
     ws[f"I{first}"].alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
     if n > 1:
@@ -229,7 +230,7 @@ def parse_all(pdf_paths, xlsx_in):
     recs, skipped, seen = [], [], set()
     for p in sorted(pdf_paths, key=lambda x: str(x)):
         r = parse(p)
-        if r["pti"] in done or r["pti"] in seen:
+        if r["pti"] and (r["pti"] in done or r["pti"] in seen):   # no PTI is not a duplicate
             skipped.append(r); continue
         seen.add(r["pti"]); recs.append(r)
     return recs, skipped

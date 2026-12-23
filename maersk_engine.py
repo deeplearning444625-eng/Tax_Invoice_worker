@@ -392,6 +392,7 @@ def _rebuild(ws, new_recs, keep_existing, issue=None, cut_days=14):
     ts = {c: _snap(ws.cell(tot_old, c)) for c in range(1, 14)}
     h_data, h_tot = ws.row_dimensions[3].height, ws.row_dimensions[tot_old].height
     a_val, j_val = ws["A3"].value, ws["J3"].value
+    signs = {c: ws[f"{c}3"].value for c in "KL"} if keep_existing else {}
 
     groups = _read_groups(ws, tot_old) if keep_existing else []
     groups += [_new_group(r) for r in new_recs]
@@ -458,6 +459,8 @@ def _rebuild(ws, new_recs, keep_existing, issue=None, cut_days=14):
         a_val = issue.strftime("%d/%m/%Y")
         j_val = f"REC: {issue:%d/%m/%Y}\nCUT: {issue + timedelta(days=cut_days):%d/%m/%Y}"
     ws.cell(first, 1).value, ws.cell(first, 10).value = a_val, j_val
+    for col, val in signs.items():
+        ws[f"{col}{first}"] = val
     if n > 1:
         for col in "AJKL":
             ws.merge_cells(f"{col}{first}:{col}{last}")

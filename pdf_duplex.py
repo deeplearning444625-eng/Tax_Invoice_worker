@@ -121,9 +121,8 @@ def render_pdf_duplex():
                         column_config={"Order": st.column_config.NumberColumn(min_value=1, step=1),
                                        "File": st.column_config.TextColumn(width="large")})
 
-    by_name = {it["name"]: it for it in items}
     chosen = ed[ed["Include"]].sort_values("Order", kind="stable")
-    final = [by_name[n] for n in chosen["File"]]
+    final = [ordered[i] for i in chosen.index]       # by row, so same-named files stay separate
     if not final:
         st.warning("No file selected.")
         return

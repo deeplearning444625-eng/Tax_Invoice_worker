@@ -53,7 +53,7 @@ def set_background(path="background.jpg"):
 /* falling snow: sits above the photo, behind the panels */
 .stApp::after {
     content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background-image: radial-gradient(3.5px 3.5px at 35% 80%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(3.5px 3.5px at 74% 21%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(3.5px 3.5px at 52% 82%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(3.5px 3.5px at 65% 85%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(3.5px 3.5px at 79% 13%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(2.5px 2.5px at 82% 6%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(2.5px 2.5px at 65% 38%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(2.5px 2.5px at 75% 34%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(2.5px 2.5px at 29% 65%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(2.5px 2.5px at 74% 75%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(1.6px 1.6px at 65% 55%, rgba(255,255,255,0.55) 60%, transparent 100%), radial-gradient(1.6px 1.6px at 86% 24%, rgba(255,255,255,0.55) 60%, transparent 100%), radial-gradient(1.6px 1.6px at 34% 86%, rgba(255,255,255,0.55) 60%, transparent 100%), radial-gradient(1.6px 1.6px at 24% 71%, rgba(255,255,255,0.55) 60%, transparent 100%), radial-gradient(1.6px 1.6px at 54% 6%, rgba(255,255,255,0.55) 60%, transparent 100%);
+    background-image: radial-gradient(2px 2px at 35% 80%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(2px 2px at 74% 21%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(2px 2px at 52% 82%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(2px 2px at 65% 85%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(2px 2px at 79% 13%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(1.5px 1.5px at 82% 6%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(1.5px 1.5px at 65% 38%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(1.5px 1.5px at 75% 34%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(1.5px 1.5px at 29% 65%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(1.5px 1.5px at 74% 75%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(1px 1px at 65% 55%, rgba(255,255,255,0.55) 60%, transparent 100%), radial-gradient(1px 1px at 86% 24%, rgba(255,255,255,0.55) 60%, transparent 100%), radial-gradient(1px 1px at 34% 86%, rgba(255,255,255,0.55) 60%, transparent 100%), radial-gradient(1px 1px at 24% 71%, rgba(255,255,255,0.55) 60%, transparent 100%), radial-gradient(1px 1px at 54% 6%, rgba(255,255,255,0.55) 60%, transparent 100%);
     background-size: 420px 420px, 420px 420px, 420px 420px, 420px 420px, 420px 420px, 300px 300px, 300px 300px, 300px 300px, 300px 300px, 300px 300px, 200px 200px, 200px 200px, 200px 200px, 200px 200px, 200px 200px;
     animation: snow 20s linear infinite;
 }
@@ -99,6 +99,17 @@ def set_background(path="background.jpg"):
 [data-testid="stDataFrame"], [data-testid="stDataEditor"] { border: 1px solid var(--glass-line);
     border-radius: 12px; overflow: hidden; }
 [data-testid="stAlert"] { border-radius: 12px; }
+/* snow cap on the panel and upload boxes */
+[data-testid="stMain"] .block-container, [data-testid="stFileUploaderDropzone"] { position: relative; }
+[data-testid="stMain"] .block-container::before, [data-testid="stFileUploaderDropzone"]::before {
+    content: ""; position: absolute; left: 8px; right: 8px; top: -9px; height: 16px; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20600%2016%27%20preserveAspectRatio%3D%27none%27%20fill%3D%27%23e9e9e6%27%3E%3Cpath%20d%3D%27M0%2016C0%209%206%207%2016%207C50%208%2070%204%20110%206S180%209%20230%205S330%208%20380%205S470%209%20520%206S590%205%20600%2016C560%2011%20520%2013%20470%2012S390%2014%20330%2012S240%2014%20180%2012S60%2013%200%2016Z%27/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+[data-testid="stMain"] .block-container::after {
+    content: ""; position: absolute; left: 53%; top: -22px; width: 26px; height: 22px; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20preserveAspectRatio%3D%27none%27%20fill%3D%27%23e9e9e6%27%3E%3Cpath%20d%3D%27M0%2024C4%2022%204%204%2012%204S20%2022%2024%2024Z%27/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+[data-testid="stMain"] .block-container { margin-top: 2.5rem; }
 </style>""".replace("__IMG__", img)
     st.markdown(css, unsafe_allow_html=True)
 

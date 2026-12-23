@@ -137,6 +137,19 @@ button:not(:disabled):hover { transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) {
     .stApp::before, [data-testid="stMain"] *, [data-testid="stSidebar"] * { transition: none !important; }
 }
+/* hover makes snow move */
+[data-testid="stFileUploaderDropzone"]::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background-image: radial-gradient(2px 2px at 87% 40%, rgba(255,255,255,.9) 60%, transparent 100%), radial-gradient(1.5px 1.5px at 53% 91%, rgba(255,255,255,.9) 60%, transparent 100%), radial-gradient(2.5px 2.5px at 75% 11%, rgba(255,255,255,.9) 60%, transparent 100%), radial-gradient(1.5px 1.5px at 67% 39%, rgba(255,255,255,.9) 60%, transparent 100%), radial-gradient(2px 2px at 91% 14%, rgba(255,255,255,.9) 60%, transparent 100%), radial-gradient(1px 1px at 28% 22%, rgba(255,255,255,.9) 60%, transparent 100%); background-size: 110px 110px; opacity: 0; transition: opacity .3s ease;
+}
+[data-testid="stFileUploaderDropzone"]:hover::after { opacity: 1; animation: flurry 1.6s linear infinite; }
+@keyframes flurry { from { background-position: 0 0; } to { background-position: 0 110px; } }
+[data-testid="stMain"] .block-container:hover::after { animation: wobble .8s ease-in-out; }
+@keyframes wobble { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-9deg); } 65% { transform: rotate(7deg); } }
+@media (prefers-reduced-motion: reduce) {
+    [data-testid="stFileUploaderDropzone"]:hover::after { animation: none; opacity: 0; }
+    [data-testid="stMain"] .block-container:hover::after { animation: none; }
+}
 </style>""".replace("__IMG__", img)
     st.markdown(css, unsafe_allow_html=True)
 

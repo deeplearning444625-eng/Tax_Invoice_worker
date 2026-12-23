@@ -121,6 +121,22 @@ def set_background(path="background.jpg"):
     [data-testid="stMain"] .block-container::before, [data-testid="stMain"] .block-container::after,
     [data-testid="stFileUploaderDropzone"]::before { animation: none; }
 }
+/* hover motion */
+[data-testid="stMain"] .block-container, [data-testid="stFileUploaderDropzone"], [data-testid="stMetric"],
+[data-testid="stSidebar"] label, button { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, background-color .25s ease, filter .25s ease; }
+[data-testid="stMain"] .block-container:hover { border-color: rgba(47, 182, 124, .45); box-shadow: 0 14px 48px rgba(0, 0, 0, .45); }
+[data-testid="stFileUploaderDropzone"]:hover { transform: translateY(-3px); border-color: #2FB67C; box-shadow: 0 8px 24px rgba(47, 182, 124, .25); }
+[data-testid="stMetric"]:hover { transform: translateY(-3px); }
+[data-testid="stSidebar"] label:hover { transform: translateX(5px); }
+button:not(:disabled):hover { transform: translateY(-2px); }
+/* background: zooms and sharpens when the pointer is on the open photo */
+.stApp::before { transition: transform 1.2s ease, filter 1.2s ease; }
+.stApp:hover:not(:has([data-testid="stMain"] .block-container:hover, [data-testid="stSidebar"]:hover))::before {
+    transform: scale(1.08); filter: blur(2px) saturate(1.2);
+}
+@media (prefers-reduced-motion: reduce) {
+    .stApp::before, [data-testid="stMain"] *, [data-testid="stSidebar"] * { transition: none !important; }
+}
 </style>""".replace("__IMG__", img)
     st.markdown(css, unsafe_allow_html=True)
 

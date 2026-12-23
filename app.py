@@ -1,4 +1,4 @@
-"""Tax Invoice Keyer - Streamlit UI (KN + DSV + Maersk + PDF duplex combine).  Run:  streamlit run app.py"""
+"""Tax Invoice Keyer - Streamlit UI (KN + DSV + Maersk + PDF duplex combine + Screenshot to PDF).  Run:  streamlit run app.py"""
 import copy
 import io
 import re
@@ -25,6 +25,7 @@ TOOL_KN = "KN - Tax Invoice"
 TOOL_DSV = "DSV - VAT (KH) + Disbursement (RE)"
 TOOL_MAERSK = "Maersk - Tax Invoice + Disbursement Note"
 TOOL_PDF = "PDF Combine - Double-Sided Print"
+TOOL_SHOT = "Screenshot to PDF"
 XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 st.set_page_config(page_title="Tax Invoice Keyer", page_icon="🧾", layout="wide")
@@ -621,13 +622,63 @@ def render_maersk():
                        file_name="review_maersk.csv", mime="text/csv", key=f"{k}_dl_csv")
 
 
+# ============================================================================= Screenshot -> PDF
+def images_to_pdf(files, orientation="Auto", margin_mm=10, dpi=200):
+    """One A4 page per image, scaled to fit inside the margins, top-centred. Returns PDF bytes."""
+    from PIL import Image, ImageOps
+    px = lambda mm: round(mm / 25.4 * dpi)
+    pages = []
+    for f in files:
+        img = ImageOps.exif_transpose(Image.open(io.BytesIO(f.getvalue()))).convert("RGBA")
+        flat = Image.new("RGB", img.size, "white")
+        flat.paste(img, mask=img.getchannel("A"))
+        wide = flat.width > flat.height if orientation == "Auto" else orientation == "Landscape"
+        page = Image.new("RGB", (px(297), px(210)) if wide else (px(210), px(297)), "white")
+        m = px(margin_mm)
+        scale = min((page.width - 2 * m) / flat.width, (page.height - 2 * m) / flat.height)
+        flat = flat.resize((max(1, int(flat.width * scale)), max(1, int(flat.height * scale))), Image.LANCZOS)
+        page.paste(flat, ((page.width - flat.width) // 2, m))
+        pages.append(page)
+    buf = io.BytesIO()
+    pages[0].save(buf, "PDF", save_all=True, append_images=pages[1:], resolution=dpi)
+    return buf.getvalue()
+
+
+def render_screenshot_pdf():
+    st.title("🖼️ Screenshot to PDF")
+    st.caption("Upload one or more screenshots and get an A4 PDF ready to print - one screenshot per page, in upload order.")
+    shots = st.file_uploader("Screenshots (PNG / JPG)", type=["png", "jpg", "jpeg"], accept_multiple_files=True,
+                             key="shot_files")
+    c1, c2, c3 = st.columns(3)
+    orientation = c1.selectbox("Orientation", ["Auto", "Landscape", "Portrait"], key="shot_orient")
+    margin = c2.slider("Margin (mm)", 0, 25, 10, key="shot_margin")
+    name = c3.text_input("File name", value="screenshot", key="shot_name").strip() or "screenshot"
+    if not shots:
+        return
+    try:
+        data = images_to_pdf(shots, orientation, margin)
+    except Exception as e:
+        st.error(f"Could not convert: {e}")
+        return
+    st.success(f"PDF ready: {len(shots)} page(s)")
+    if name.lower().endswith(".pdf"):
+        name = name[:-4]
+    st.download_button("⬇ Download PDF", data, file_name=f"{name}.pdf", mime="application/pdf", type="primary",
+                       key="shot_dl")
+    with st.expander("Preview screenshots"):
+        for f in shots:
+            st.image(f, caption=f.name)
+
+
 # ============================================================================= router
-tool = st.sidebar.radio("Tool", [TOOL_KN, TOOL_DSV, TOOL_MAERSK, TOOL_PDF])
+tool = st.sidebar.radio("Tool", [TOOL_KN, TOOL_DSV, TOOL_MAERSK, TOOL_PDF, TOOL_SHOT])
 if tool == TOOL_KN:
     render_kn()
 elif tool == TOOL_DSV:
     render_dsv()
 elif tool == TOOL_MAERSK:
     render_maersk()
-else:
+elif tool == TOOL_PDF:
     render_pdf_duplex()
+else:
+    render_screenshot_pdf()

@@ -35,6 +35,7 @@ def set_background():
     """Cyber grid background with glass panels, sidebar, cards and buttons styled to match."""
     css = """
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 :root { --accent: #2FB67C; --glass: rgba(14, 24, 19, 0.72); --glass-line: rgba(255, 255, 255, 0.14); }
 
 /* cyber circuit grid, fixed behind everything */
@@ -164,6 +165,33 @@ button:not(:disabled):hover { transform: translateY(-2px); }
 .stApp:hover:not(:has([data-testid="stMain"] .block-container:hover, [data-testid="stSidebar"]:hover)) [data-testid="stAppViewContainer"]::before {
     filter: none;
 }
+/* ---- polish ---- */
+/* typography: Inter, with equal-width digits */
+.stApp, .stApp :is(h1, h2, h3, p, label, button, input, textarea) {
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+.stApp { font-variant-numeric: tabular-nums; }
+/* calmer glass panel with a green top edge */
+[data-testid="stMain"] .block-container, [data-testid="stMain"] .block-container:hover {
+    background: rgba(12, 22, 24, .86); border: 1px solid rgba(255,255,255,.08);
+    border-top: 2px solid var(--accent); box-shadow: 0 12px 32px rgba(0,0,0,.35);
+}
+/* consistent buttons and inputs */
+.stApp [data-testid^="stBaseButton-primary"], .stApp [data-testid^="stBaseButton-secondary"] {
+    min-height: 42px; border-radius: 10px !important;
+}
+.stApp [data-baseweb="input"], .stApp [data-baseweb="select"] > div { min-height: 42px; border-radius: 10px; }
+.stApp [data-baseweb="input"]:focus-within, .stApp [data-baseweb="select"]:focus-within > div,
+.stApp [data-baseweb="textarea"]:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* sidebar menu as pills */
+[data-testid="stSidebar"] [role="radiogroup"] { gap: .35rem; }
+[data-testid="stSidebar"] [role="radiogroup"] label {
+    width: 100%; margin: 0; padding: .55rem 1rem; border-radius: 999px; cursor: pointer;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label > div:first-child:not(:has([data-testid="stMarkdownContainer"])) { display: none; }
+[data-testid="stSidebar"] [role="radiogroup"] label:hover { background: rgba(47,182,124,.15); }
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) { background: #1E8C5F; font-weight: 600; }
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:focus-visible) { outline: 2px solid #7dffc4; }
 </style>"""
     st.markdown(css, unsafe_allow_html=True)
 

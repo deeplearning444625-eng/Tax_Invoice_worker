@@ -150,8 +150,8 @@ button:not(:disabled):hover { transform: translateY(-2px); }
     position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background: rgba(4, 10, 14, .45);
     backdrop-filter: blur(4px) saturate(.6); -webkit-backdrop-filter: blur(4px) saturate(.6);
-    -webkit-mask-image: radial-gradient(circle at var(--mx, -999px) var(--my, -999px), transparent 120px, #000 220px);
-    mask-image: radial-gradient(circle at var(--mx, -999px) var(--my, -999px), transparent 120px, #000 220px);
+    -webkit-mask-image: radial-gradient(circle at var(--mx, -999px) var(--my, -999px), transparent var(--r, 120px), #000 calc(var(--r, 120px) + 100px));
+    mask-image: radial-gradient(circle at var(--mx, -999px) var(--my, -999px), transparent var(--r, 120px), #000 calc(var(--r, 120px) + 100px));
 }
 /* leave open background around the panel so the effect can be seen */
 [data-testid="stMain"] .block-container {
@@ -184,15 +184,44 @@ def spotlight():
             return m;
         };
         layer();
-        const move = (x, y) => {
-            const m = layer();
-            if (m) { m.style.setProperty("--mx", x + "px"); m.style.setProperty("--my", y + "px"); }
-        };
-        // replace listeners from an earlier rerun so they never stack up
+        // cancel the loop and listeners from an earlier rerun so they never stack up
+        if (w.matteFrame) w.cancelAnimationFrame(w.matteFrame);
         if (w.matteMove) d.removeEventListener("mousemove", w.matteMove);
         if (w.matteLeave) d.documentElement.removeEventListener("mouseleave", w.matteLeave);
-        w.matteMove = e => move(e.clientX, e.clientY);
-        w.matteLeave = () => move(-999, -999);
+        const still = w.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let x = null, y = null, tx = 0, ty = 0, r = 120, moved = 0, last = 0;
+        const paint = () => {
+            const m = layer();
+            if (!m) return;
+            m.style.setProperty("--mx", (x === null ? -999 : x) + "px");
+            m.style.setProperty("--my", (y === null ? -999 : y) + "px");
+            m.style.setProperty("--r", r + "px");
+        };
+        const step = now => {
+            const dt = Math.min(now - (last || now), 50);
+            last = now;
+            const k = still ? 1 : 1 - Math.exp(-dt / 90);
+            const goal = !still && now - moved > 350 ? 170 : 120;
+            x += (tx - x) * k;
+            y += (ty - y) * k;
+            r += (goal - r) * (still ? 1 : 1 - Math.exp(-dt / 220));
+            paint();
+            const settled = Math.abs(tx - x) < .5 && Math.abs(ty - y) < .5
+                && (still || (goal === 170 && goal - r < .5));
+            w.matteFrame = settled ? 0 : w.requestAnimationFrame(step);
+            if (settled) last = 0;
+        };
+        w.matteMove = e => {
+            tx = e.clientX; ty = e.clientY; moved = w.performance.now();
+            if (x === null) { x = tx; y = ty; }
+            if (!w.matteFrame) w.matteFrame = w.requestAnimationFrame(step);
+        };
+        w.matteLeave = () => {
+            w.cancelAnimationFrame(w.matteFrame);
+            w.matteFrame = 0; x = y = null; last = 0; r = 120;
+            paint();
+        };
+        w.matteFrame = 0;
         d.addEventListener("mousemove", w.matteMove);
         d.documentElement.addEventListener("mouseleave", w.matteLeave);
     })();

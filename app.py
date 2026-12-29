@@ -31,46 +31,31 @@ XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 st.set_page_config(page_title="Tax Invoice Keyer", page_icon="🧾", layout="wide")
 
 
-def set_background(path="background.jpg"):
-    """Photo background (blurred + darkened) with glass panels, sidebar, cards and buttons styled to match."""
-    import base64
-    p = Path(__file__).parent / path
-    b64 = base64.b64encode(p.read_bytes()).decode() if p.exists() else ""
-    img = f'url("data:image/jpeg;base64,{b64}")' if b64 else "none"
+def set_background():
+    """Cyber grid background with glass panels, sidebar, cards and buttons styled to match."""
     css = """
 <style>
 :root { --accent: #2FB67C; --glass: rgba(14, 24, 19, 0.72); --glass-line: rgba(255, 255, 255, 0.14); }
 
-/* background photo: blurred + darkened + green tint, fixed behind everything */
+/* cyber circuit grid, fixed behind everything */
 .stApp { background: transparent !important; isolation: isolate; }
 .stApp::before {
-    content: ""; position: fixed; inset: -20px; z-index: -1;
-    background-image: linear-gradient(180deg, rgba(8, 20, 14, .55), rgba(8, 20, 14, .80)), __IMG__;
-    background-size: cover; background-position: center;
-    filter: blur(5px) saturate(1.1); transform: scale(1.03);
+    content: ""; position: fixed; inset: 0; z-index: -1;
+    background-color: #06131a;
+    background-image:
+        radial-gradient(circle, rgba(47,182,124,.55) 1.5px, transparent 2.5px),
+        linear-gradient(rgba(47,182,124,.13) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(47,182,124,.13) 1px, transparent 1px),
+        radial-gradient(ellipse at 50% 0%, rgba(20,110,120,.45), transparent 70%);
+    background-size: 144px 144px, 48px 48px, 48px 48px, 100% 100%;
+    background-position: -71px -71px, 0 0, 0 0, 0 0;
 }
 [data-testid="stHeader"] { background: transparent !important; }
-
-/* falling snow: drifts over the page and never blocks clicks */
-.stApp::after {
-    content: ""; position: fixed; inset: 0; z-index: 999999; pointer-events: none;
-    background-image: radial-gradient(2px 2px at 35% 80%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(2px 2px at 74% 21%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(2px 2px at 52% 82%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(2px 2px at 65% 85%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(2px 2px at 79% 13%, rgba(255,255,255,0.95) 60%, transparent 100%), radial-gradient(1.5px 1.5px at 82% 6%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(1.5px 1.5px at 65% 38%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(1.5px 1.5px at 75% 34%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(1.5px 1.5px at 29% 65%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(1.5px 1.5px at 74% 75%, rgba(255,255,255,0.75) 60%, transparent 100%), radial-gradient(1px 1px at 65% 55%, rgba(255,255,255,0.55) 60%, transparent 100%), radial-gradient(1px 1px at 86% 24%, rgba(255,255,255,0.55) 60%, transparent 100%), radial-gradient(1px 1px at 34% 86%, rgba(255,255,255,0.55) 60%, transparent 100%), radial-gradient(1px 1px at 24% 71%, rgba(255,255,255,0.55) 60%, transparent 100%), radial-gradient(1px 1px at 54% 6%, rgba(255,255,255,0.55) 60%, transparent 100%);
-    background-size: 420px 420px, 420px 420px, 420px 420px, 420px 420px, 420px 420px, 300px 300px, 300px 300px, 300px 300px, 300px 300px, 300px 300px, 200px 200px, 200px 200px, 200px 200px, 200px 200px, 200px 200px;
-    animation: snow 24s linear infinite;
-}
-@keyframes snow {
-    0% { background-position: 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px; }
-    25% { background-position: 22px 525px, -11px 525px, 22px 525px, -11px 525px, 22px 525px, -11px 375px, 22px 375px, -11px 375px, 22px 375px, -11px 375px, 22px 200px, -11px 200px, 22px 200px, -11px 200px, 22px 200px; }
-    50% { background-position: 0px 1050px, 0px 1050px, 0px 1050px, 0px 1050px, 0px 1050px, 0px 750px, 0px 750px, 0px 750px, 0px 750px, 0px 750px, 0px 400px, 0px 400px, 0px 400px, 0px 400px, 0px 400px; }
-    75% { background-position: -22px 1575px, 11px 1575px, -22px 1575px, 11px 1575px, -22px 1575px, 11px 1125px, -22px 1125px, 11px 1125px, -22px 1125px, 11px 1125px, -22px 600px, 11px 600px, -22px 600px, 11px 600px, -22px 600px; }
-    100% { background-position: 0px 2100px, 0px 2100px, 0px 2100px, 0px 2100px, 0px 2100px, 0px 1500px, 0px 1500px, 0px 1500px, 0px 1500px, 0px 1500px, 0px 800px, 0px 800px, 0px 800px, 0px 800px, 0px 800px; }
-}
-@media (prefers-reduced-motion: reduce) { .stApp::after { animation: none; } }
 
 /* main panel = frosted glass */
 [data-testid="stMain"] .block-container {
     background: var(--glass); border: 1px solid var(--glass-line); border-radius: 18px;
-    padding: 2rem 2.6rem 2.4rem; margin-top: 1rem; margin-bottom: 2rem;
+    padding: 2rem 2.6rem 2.4rem; margin-top: 2.5rem; margin-bottom: 2rem;
     backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
     box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
 }
@@ -103,25 +88,6 @@ def set_background(path="background.jpg"):
 [data-testid="stDataFrame"], [data-testid="stDataEditor"] { border: 1px solid var(--glass-line);
     border-radius: 12px; overflow: hidden; }
 [data-testid="stAlert"] { border-radius: 12px; }
-/* snow cap on the panel and upload boxes */
-[data-testid="stMain"] .block-container, [data-testid="stFileUploaderDropzone"] { position: relative; }
-[data-testid="stMain"] .block-container::before, [data-testid="stFileUploaderDropzone"]::before {
-    content: ""; position: absolute; left: 8px; right: 8px; top: -9px; height: 16px; pointer-events: none;
-    background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20600%2016%27%20preserveAspectRatio%3D%27none%27%20fill%3D%27%23e9e9e6%27%3E%3Cpath%20d%3D%27M0%2016C0%209%206%207%2016%207C50%208%2070%204%20110%206S180%209%20230%205S330%208%20380%205S470%209%20520%206S590%205%20600%2016C560%2011%20520%2013%20470%2012S390%2014%20330%2012S240%2014%20180%2012S60%2013%200%2016Z%27/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-}
-[data-testid="stMain"] .block-container::after {
-    content: ""; position: absolute; left: 53%; top: -22px; width: 26px; height: 22px; pointer-events: none;
-    background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20preserveAspectRatio%3D%27none%27%20fill%3D%27%23e9e9e6%27%3E%3Cpath%20d%3D%27M0%2024C4%2022%204%204%2012%204S20%2022%2024%2024Z%27/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-}
-[data-testid="stMain"] .block-container { margin-top: 2.5rem; }
-/* snow slowly piles up on the boxes */
-[data-testid="stMain"] .block-container::before, [data-testid="stMain"] .block-container::after,
-[data-testid="stFileUploaderDropzone"]::before { transform-origin: bottom; animation: pile 15s ease-out both; }
-@keyframes pile { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@media (prefers-reduced-motion: reduce) {
-    [data-testid="stMain"] .block-container::before, [data-testid="stMain"] .block-container::after,
-    [data-testid="stFileUploaderDropzone"]::before { animation: none; }
-}
 /* hover motion */
 [data-testid="stMain"] .block-container, [data-testid="stFileUploaderDropzone"], [data-testid="stMetric"],
 [data-testid="stSidebar"] label, button { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, background-color .25s ease, filter .25s ease; }
@@ -130,40 +96,18 @@ def set_background(path="background.jpg"):
 [data-testid="stMetric"]:hover { transform: translateY(-3px); }
 [data-testid="stSidebar"] label:hover { transform: translateX(5px); }
 button:not(:disabled):hover { transform: translateY(-2px); }
-/* background: zooms and sharpens when the pointer is on the open photo */
-.stApp::before { transition: transform 1.2s ease, filter 1.2s ease; }
-.stApp:hover:not(:has([data-testid="stMain"] .block-container:hover, [data-testid="stSidebar"]:hover))::before {
-    transform: scale(1.08); filter: blur(2px) saturate(1.2);
-}
 @media (prefers-reduced-motion: reduce) {
     .stApp::before, [data-testid="stMain"] *, [data-testid="stSidebar"] * { transition: none !important; }
 }
-/* hover makes snow move */
-[data-testid="stFileUploaderDropzone"]::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
-    background-image: radial-gradient(2px 2px at 87% 40%, rgba(255,255,255,.9) 60%, transparent 100%), radial-gradient(1.5px 1.5px at 53% 91%, rgba(255,255,255,.9) 60%, transparent 100%), radial-gradient(2.5px 2.5px at 75% 11%, rgba(255,255,255,.9) 60%, transparent 100%), radial-gradient(1.5px 1.5px at 67% 39%, rgba(255,255,255,.9) 60%, transparent 100%), radial-gradient(2px 2px at 91% 14%, rgba(255,255,255,.9) 60%, transparent 100%), radial-gradient(1px 1px at 28% 22%, rgba(255,255,255,.9) 60%, transparent 100%); background-size: 110px 110px; opacity: 0; transition: opacity .3s ease;
-}
-[data-testid="stFileUploaderDropzone"]:hover::after { opacity: 1; animation: flurry 1.6s linear infinite; }
-@keyframes flurry { from { background-position: 0 0; } to { background-position: 0 110px; } }
-[data-testid="stMain"] .block-container:hover::after { animation: wobble .8s ease-in-out; }
-@keyframes wobble { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-9deg); } 65% { transform: rotate(7deg); } }
-@media (prefers-reduced-motion: reduce) {
-    [data-testid="stFileUploaderDropzone"]:hover::after { animation: none; opacity: 0; }
-    [data-testid="stMain"] .block-container:hover::after { animation: none; }
-}
-/* northern lights: above the photo, behind the content */
+/* scan line moving down the grid */
 [data-testid="stAppViewContainer"]::before {
-    content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
-    background:
-        radial-gradient(40% 22% at 30% 28%, rgba(47,182,124,.45), transparent 70%),
-        radial-gradient(35% 20% at 70% 22%, rgba(90,170,255,.30), transparent 70%);
-    mix-blend-mode: screen;
-    animation: aurora 18s ease-in-out infinite alternate;
+    content: ""; position: fixed; left: 0; right: 0; top: -160px; height: 160px;
+    z-index: -1; pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(47,182,124,.22));
+    border-bottom: 2px solid rgba(90,255,180,.65);
+    animation: scan 7s linear infinite;
 }
-@keyframes aurora {
-    from { transform: translate(-6%, -2%) skewX(-8deg); }
-    to   { transform: translate(6%, 3%) skewX(8deg); }
-}
+@keyframes scan { to { transform: translateY(calc(100vh + 160px)); } }
 /* shine across primary buttons on hover */
 [data-testid="stBaseButton-primary"] { position: relative; overflow: hidden; }
 [data-testid="stBaseButton-primary"]::after {
@@ -173,10 +117,10 @@ button:not(:disabled):hover { transform: translateY(-2px); }
 }
 [data-testid="stBaseButton-primary"]:not(:disabled):hover::after { left: 130%; transition: left .6s ease; }
 @media (prefers-reduced-motion: reduce) {
-    [data-testid="stAppViewContainer"]::before { animation: none; }
+    [data-testid="stAppViewContainer"]::before { display: none; }
     [data-testid="stBaseButton-primary"]::after { display: none; }
 }
-</style>""".replace("__IMG__", img)
+</style>"""
     st.markdown(css, unsafe_allow_html=True)
 
 

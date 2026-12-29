@@ -156,47 +156,61 @@ button:not(:disabled):hover { transform: translateY(-2px); }
     [data-testid="stAppViewContainer"]::before { display: none; }
     [data-testid="stBaseButton-primary"]::after { display: none; }
 }
-/* matte background that turns clear when the pointer is on it */
-.stApp::before, .stApp::after, [data-testid="stAppViewContainer"]::before {
-    filter: blur(3px) brightness(.65) saturate(.6); transition: filter .6s ease;
+/* matte layer with a clear circle that follows the pointer */
+.stApp::before { z-index: -3 !important; }
+.stApp::after, [data-testid="stAppViewContainer"]::before { z-index: -2 !important; }
+#matte {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: rgba(4, 10, 14, .45);
+    backdrop-filter: blur(4px) saturate(.6); -webkit-backdrop-filter: blur(4px) saturate(.6);
+    -webkit-mask-image: radial-gradient(circle at var(--mx, -999px) var(--my, -999px), transparent 120px, #000 220px);
+    mask-image: radial-gradient(circle at var(--mx, -999px) var(--my, -999px), transparent 120px, #000 220px);
 }
-.stApp:hover:not(:has([data-testid="stMain"] .block-container:hover, [data-testid="stSidebar"]:hover))::before,
-.stApp:hover:not(:has([data-testid="stMain"] .block-container:hover, [data-testid="stSidebar"]:hover))::after,
-.stApp:hover:not(:has([data-testid="stMain"] .block-container:hover, [data-testid="stSidebar"]:hover)) [data-testid="stAppViewContainer"]::before {
-    filter: none;
+/* leave open background around the panel so the effect can be seen */
+[data-testid="stMain"] .block-container {
+    width: calc(100% - 8rem) !important; margin-left: auto; margin-right: auto;
 }
-/* ---- polish ---- */
-/* typography: Inter, with equal-width digits */
-.stApp, .stApp :is(h1, h2, h3, p, label, button, input, textarea) {
-    font-family: "Inter", "Segoe UI", sans-serif;
+@media (max-width: 640px) {
+    [data-testid="stMain"] .block-container { width: 100% !important; }
 }
-.stApp { font-variant-numeric: tabular-nums; }
-/* calmer glass panel with a green top edge */
-[data-testid="stMain"] .block-container, [data-testid="stMain"] .block-container:hover {
-    background: rgba(12, 22, 24, .86); border: 1px solid rgba(255,255,255,.08);
-    border-top: 2px solid var(--accent); box-shadow: 0 12px 32px rgba(0,0,0,.35);
-}
-/* consistent buttons and inputs */
-.stApp [data-testid^="stBaseButton-primary"], .stApp [data-testid^="stBaseButton-secondary"] {
-    min-height: 42px; border-radius: 10px !important;
-}
-.stApp [data-baseweb="input"], .stApp [data-baseweb="select"] > div { min-height: 42px; border-radius: 10px; }
-.stApp [data-baseweb="input"]:focus-within, .stApp [data-baseweb="select"]:focus-within > div,
-.stApp [data-baseweb="textarea"]:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
-/* sidebar menu as pills */
-[data-testid="stSidebar"] [role="radiogroup"] { gap: .35rem; }
-[data-testid="stSidebar"] [role="radiogroup"] label {
-    width: 100%; margin: 0; padding: .55rem 1rem; border-radius: 999px; cursor: pointer;
-}
-[data-testid="stSidebar"] [role="radiogroup"] label > div:first-child:not(:has([data-testid="stMarkdownContainer"])) { display: none; }
-[data-testid="stSidebar"] [role="radiogroup"] label:hover { background: rgba(47,182,124,.15); }
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) { background: #1E8C5F; font-weight: 600; }
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:focus-visible) { outline: 2px solid #7dffc4; }
 </style>"""
     st.markdown(css, unsafe_allow_html=True)
 
 
+def spotlight():
+    """Adds the matte layer and moves its clear circle with the pointer."""
+    js = """<script>
+    (() => {
+        const w = WIN, d = w.document;
+        const layer = () => {
+            let m = d.getElementById("matte");
+            const app = d.querySelector(".stApp");
+            if (!m && app) { m = d.createElement("div"); m.id = "matte"; app.appendChild(m); }
+            return m;
+        };
+        layer();
+        const move = (x, y) => {
+            const m = layer();
+            if (m) { m.style.setProperty("--mx", x + "px"); m.style.setProperty("--my", y + "px"); }
+        };
+        // replace listeners from an earlier rerun so they never stack up
+        if (w.matteMove) d.removeEventListener("mousemove", w.matteMove);
+        if (w.matteLeave) d.documentElement.removeEventListener("mouseleave", w.matteLeave);
+        w.matteMove = e => move(e.clientX, e.clientY);
+        w.matteLeave = () => move(-999, -999);
+        d.addEventListener("mousemove", w.matteMove);
+        d.documentElement.addEventListener("mouseleave", w.matteLeave);
+    })();
+    </script>"""
+    try:
+        st.html(js.replace("WIN", "window"), unsafe_allow_javascript=True)
+    except TypeError:  # older Streamlit: run from a hidden frame instead
+        import streamlit.components.v1 as components
+        components.html(js.replace("WIN", "window.parent"), height=0)
+
+
 set_background()
+spotlight()
 
 
 def tint(col):

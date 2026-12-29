@@ -151,6 +151,31 @@ button:not(:disabled):hover { transform: translateY(-2px); }
     [data-testid="stFileUploaderDropzone"]:hover::after { animation: none; opacity: 0; }
     [data-testid="stMain"] .block-container:hover::after { animation: none; }
 }
+/* northern lights: above the photo, behind the content */
+[data-testid="stAppViewContainer"]::before {
+    content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+    background:
+        radial-gradient(40% 22% at 30% 28%, rgba(47,182,124,.45), transparent 70%),
+        radial-gradient(35% 20% at 70% 22%, rgba(90,170,255,.30), transparent 70%);
+    mix-blend-mode: screen;
+    animation: aurora 18s ease-in-out infinite alternate;
+}
+@keyframes aurora {
+    from { transform: translate(-6%, -2%) skewX(-8deg); }
+    to   { transform: translate(6%, 3%) skewX(8deg); }
+}
+/* shine across primary buttons on hover */
+[data-testid="stBaseButton-primary"] { position: relative; overflow: hidden; }
+[data-testid="stBaseButton-primary"]::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+    transform: skewX(-20deg); pointer-events: none;
+}
+[data-testid="stBaseButton-primary"]:not(:disabled):hover::after { left: 130%; transition: left .6s ease; }
+@media (prefers-reduced-motion: reduce) {
+    [data-testid="stAppViewContainer"]::before { animation: none; }
+    [data-testid="stBaseButton-primary"]::after { display: none; }
+}
 </style>""".replace("__IMG__", img)
     st.markdown(css, unsafe_allow_html=True)
 

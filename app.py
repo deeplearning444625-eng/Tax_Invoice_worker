@@ -36,17 +36,17 @@ def set_background():
     css = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-:root { --accent: #2FB67C; --glass: rgba(14, 24, 19, 0.72); --glass-line: rgba(255, 255, 255, 0.14); }
+:root { --accent: #14B8A6; --glass: rgba(16, 35, 43, 0.72); --glass-line: rgba(255, 255, 255, 0.14); }
 
 /* cyber circuit grid, fixed behind everything */
 .stApp { background: transparent !important; isolation: isolate; }
 .stApp::before {
     content: ""; position: fixed; inset: 0; z-index: -1;
-    background-color: #06131a;
+    background-color: #08141A;
     background-image:
-        radial-gradient(circle, rgba(47,182,124,.55) 1.5px, transparent 2.5px),
-        linear-gradient(rgba(47,182,124,.13) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(47,182,124,.13) 1px, transparent 1px),
+        radial-gradient(circle, rgba(20,184,166,.55) 1.5px, transparent 2.5px),
+        linear-gradient(rgba(20,184,166,.13) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(20,184,166,.13) 1px, transparent 1px),
         radial-gradient(ellipse at 50% 0%, rgba(20,110,120,.45), transparent 70%);
     background-size: 144px 144px, 48px 48px, 48px 48px, 100% 100%;
     background-position: -71px -71px, 0 0, 0 0, 0 0;
@@ -64,7 +64,7 @@ def set_background():
 /* sidebar */
 [data-testid="stSidebar"] { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
     border-right: 1px solid var(--glass-line); }
-[data-testid="stSidebar"] > div:first-child { background: rgba(10, 18, 14, 0.78) !important; }
+[data-testid="stSidebar"] > div:first-child { background: rgba(16, 35, 43, 0.9) !important; }
 
 /* headings */
 [data-testid="stMain"] h1 { letter-spacing: .2px; padding-bottom: .3rem;
@@ -76,14 +76,14 @@ def set_background():
 
 /* buttons */
 [data-testid="stBaseButton-primary"], button[kind="primary"] {
-    background: linear-gradient(135deg, #2FB67C, #1E8C5F) !important; border: none !important;
-    border-radius: 10px !important; font-weight: 600; box-shadow: 0 4px 14px rgba(47, 182, 124, .35); }
+    background: linear-gradient(135deg, #0F766E, #115E59) !important; border: none !important;
+    border-radius: 10px !important; font-weight: 600; box-shadow: 0 4px 14px rgba(20, 184, 166, .35); }
 [data-testid="stBaseButton-primary"]:hover, button[kind="primary"]:hover { filter: brightness(1.1); }
 [data-testid="stBaseButton-secondary"], button[kind="secondary"] { border-radius: 10px !important; }
 
 /* uploader, expanders, tables, inputs */
 [data-testid="stFileUploaderDropzone"] { background: rgba(255, 255, 255, .05);
-    border: 1.5px dashed rgba(47, 182, 124, .6); border-radius: 12px; }
+    border: 1.5px dashed rgba(20, 184, 166, .6); border-radius: 12px; }
 [data-testid="stExpander"] { background: rgba(255, 255, 255, .04); border: 1px solid var(--glass-line);
     border-radius: 12px; }
 [data-testid="stDataFrame"], [data-testid="stDataEditor"] { border: 1px solid var(--glass-line);
@@ -92,38 +92,25 @@ def set_background():
 /* hover motion */
 [data-testid="stMain"] .block-container, [data-testid="stFileUploaderDropzone"], [data-testid="stMetric"],
 [data-testid="stSidebar"] label, button { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, background-color .25s ease, filter .25s ease; }
-[data-testid="stMain"] .block-container:hover { border-color: rgba(47, 182, 124, .45); box-shadow: 0 14px 48px rgba(0, 0, 0, .45); }
-[data-testid="stFileUploaderDropzone"]:hover { transform: translateY(-3px); border-color: #2FB67C; box-shadow: 0 8px 24px rgba(47, 182, 124, .25); }
+[data-testid="stMain"] .block-container:hover { border-color: rgba(20, 184, 166, .45); box-shadow: 0 14px 48px rgba(0, 0, 0, .45); }
+[data-testid="stFileUploaderDropzone"]:hover { transform: translateY(-3px); border-color: #14B8A6; box-shadow: 0 8px 24px rgba(20, 184, 166, .25); }
 [data-testid="stMetric"]:hover { transform: translateY(-3px); }
 [data-testid="stSidebar"] label:hover { transform: translateX(5px); }
 button:not(:disabled):hover { transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) {
     .stApp::before, [data-testid="stMain"] *, [data-testid="stSidebar"] * { transition: none !important; }
 }
-/* scan line: eases down, fades out, then pauses */
-[data-testid="stAppViewContainer"]::before {
-    content: ""; position: fixed; left: 0; right: 0; top: -160px; height: 160px;
-    z-index: -1; pointer-events: none;
-    background: linear-gradient(180deg, transparent, rgba(47,182,124,.18));
-    border-bottom: 2px solid rgba(90,255,180,.55);
-    animation: scan 11s ease-in-out infinite;
-}
-@keyframes scan {
-    0% { transform: translateY(0); opacity: 1; }
-    45% { opacity: .8; }
-    65%, 100% { transform: translateY(calc(100vh + 160px)); opacity: 0; }
-}
 /* data pulses travelling along the 48px grid lines */
 .stApp::after {
     content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background-repeat: no-repeat;
     background-image:
-        linear-gradient(90deg, transparent, #7dffc4),
-        linear-gradient(270deg, transparent, #6fd8ff),
-        linear-gradient(180deg, transparent, #7dffc4),
-        linear-gradient(0deg, transparent, #6fd8ff);
+        linear-gradient(90deg, transparent, #67E8F9),
+        linear-gradient(270deg, transparent, #67E8F9),
+        linear-gradient(180deg, transparent, #67E8F9),
+        linear-gradient(0deg, transparent, #67E8F9);
     background-size: 110px 2px, 90px 2px, 2px 110px, 2px 90px;
-    animation: pulses 9s linear infinite;
+    animation: pulses 16s linear infinite;
 }
 @keyframes pulses {
     from { background-position: -110px 144px, 100vw 624px, 96px -110px, calc(100vw - 144px) 100vh; }
@@ -135,7 +122,7 @@ button:not(:disabled):hover { transform: translateY(-2px); }
 [data-testid="stFileUploaderDropzone"]::before {
     content: ""; position: absolute; inset: -2px; border-radius: inherit; padding: 2px;
     pointer-events: none; opacity: 0;
-    background: conic-gradient(from var(--spin), transparent 65%, #7dffc4 90%, transparent);
+    background: conic-gradient(from var(--spin), transparent 65%, #67E8F9 90%, transparent);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor; mask-composite: exclude;
 }
@@ -172,6 +159,14 @@ button:not(:disabled):hover { transform: translateY(-2px); }
 }
 @media (max-width: 640px) {
     [data-testid="stMain"] .block-container { width: 100% !important; }
+}
+/* short fade when results appear */
+[data-testid="stDataFrame"], [data-testid="stDataEditor"], [data-testid="stMetric"], [data-testid="stAlert"] {
+    animation: appear .3s ease-out backwards;
+}
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+    [data-testid="stDataFrame"], [data-testid="stDataEditor"], [data-testid="stMetric"], [data-testid="stAlert"] { animation: none; }
 }
 </style>"""
     st.markdown(css, unsafe_allow_html=True)

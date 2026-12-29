@@ -99,15 +99,50 @@ button:not(:disabled):hover { transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) {
     .stApp::before, [data-testid="stMain"] *, [data-testid="stSidebar"] * { transition: none !important; }
 }
-/* scan line moving down the grid */
+/* scan line: eases down, fades out, then pauses */
 [data-testid="stAppViewContainer"]::before {
     content: ""; position: fixed; left: 0; right: 0; top: -160px; height: 160px;
     z-index: -1; pointer-events: none;
-    background: linear-gradient(180deg, transparent, rgba(47,182,124,.22));
-    border-bottom: 2px solid rgba(90,255,180,.65);
-    animation: scan 7s linear infinite;
+    background: linear-gradient(180deg, transparent, rgba(47,182,124,.18));
+    border-bottom: 2px solid rgba(90,255,180,.55);
+    animation: scan 11s ease-in-out infinite;
 }
-@keyframes scan { to { transform: translateY(calc(100vh + 160px)); } }
+@keyframes scan {
+    0% { transform: translateY(0); opacity: 1; }
+    45% { opacity: .8; }
+    65%, 100% { transform: translateY(calc(100vh + 160px)); opacity: 0; }
+}
+/* data pulses travelling along the 48px grid lines */
+.stApp::after {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-repeat: no-repeat;
+    background-image:
+        linear-gradient(90deg, transparent, #7dffc4),
+        linear-gradient(270deg, transparent, #6fd8ff),
+        linear-gradient(180deg, transparent, #7dffc4),
+        linear-gradient(0deg, transparent, #6fd8ff);
+    background-size: 110px 2px, 90px 2px, 2px 110px, 2px 90px;
+    animation: pulses 9s linear infinite;
+}
+@keyframes pulses {
+    from { background-position: -110px 144px, 100vw 624px, 96px -110px, calc(100vw - 144px) 100vh; }
+    to   { background-position: 100vw 144px, -90px 624px, 96px 100vh, calc(100vw - 144px) -90px; }
+}
+/* green light circling an upload box on hover */
+@property --spin { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+[data-testid="stFileUploaderDropzone"] { position: relative; }
+[data-testid="stFileUploaderDropzone"]::before {
+    content: ""; position: absolute; inset: -2px; border-radius: inherit; padding: 2px;
+    pointer-events: none; opacity: 0;
+    background: conic-gradient(from var(--spin), transparent 65%, #7dffc4 90%, transparent);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+}
+[data-testid="stFileUploaderDropzone"]:hover::before { opacity: 1; animation: spin 2s linear infinite; }
+@keyframes spin { to { --spin: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+    .stApp::after, [data-testid="stFileUploaderDropzone"]::before { display: none; }
+}
 /* shine across primary buttons on hover */
 [data-testid="stBaseButton-primary"] { position: relative; overflow: hidden; }
 [data-testid="stBaseButton-primary"]::after {

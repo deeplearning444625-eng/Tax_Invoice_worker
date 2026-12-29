@@ -155,6 +155,15 @@ button:not(:disabled):hover { transform: translateY(-2px); }
     [data-testid="stAppViewContainer"]::before { display: none; }
     [data-testid="stBaseButton-primary"]::after { display: none; }
 }
+/* matte background that turns clear when the pointer is on it */
+.stApp::before, .stApp::after, [data-testid="stAppViewContainer"]::before {
+    filter: blur(3px) brightness(.65) saturate(.6); transition: filter .6s ease;
+}
+.stApp:hover:not(:has([data-testid="stMain"] .block-container:hover, [data-testid="stSidebar"]:hover))::before,
+.stApp:hover:not(:has([data-testid="stMain"] .block-container:hover, [data-testid="stSidebar"]:hover))::after,
+.stApp:hover:not(:has([data-testid="stMain"] .block-container:hover, [data-testid="stSidebar"]:hover)) [data-testid="stAppViewContainer"]::before {
+    filter: none;
+}
 </style>"""
     st.markdown(css, unsafe_allow_html=True)
 
